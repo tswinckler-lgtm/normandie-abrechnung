@@ -1,0 +1,30 @@
+name: OCR-Bibliotheken installieren
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  setup-ocr:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository laden
+        uses: actions/checkout@v4
+
+      - name: OCR installieren
+        run: bash setup-ocr.sh
+
+      - name: Bibliotheken speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/
+          if git diff --cached --quiet; then
+            echo "Keine Änderungen"
+          else
+            git commit -m "Lokale OCR-Bibliotheken installieren"
+            git push
+          fi
